@@ -347,6 +347,28 @@ it('correctly parses a prefetch url with i18n', async () => {
   )
 })
 
+it('correctly parses a locale-prefixed root prefetch url', async () => {
+  const url = new NextURL(
+    '/_next/data/development/es.json',
+    'http://127.0.0.1:3000',
+    {
+      nextConfig: {
+        i18n: {
+          defaultLocale: 'en',
+          locales: ['en', 'es', 'fr'],
+        },
+      },
+    }
+  )
+
+  expect(url.buildId).toEqual('development')
+  expect(url.pathname).toEqual('/')
+  expect(url.locale).toEqual('es')
+  expect(String(url)).toEqual(
+    'http://localhost:3000/_next/data/development/es.json'
+  )
+})
+
 it('allows to update the pathname for a prefetch url', async () => {
   const url = new NextURL(
     '/_next/data/development/en/hello.json',
@@ -364,6 +386,26 @@ it('allows to update the pathname for a prefetch url', async () => {
   url.pathname = '/foo'
   expect(String(url)).toEqual(
     'http://localhost:3000/_next/data/development/en/foo.json'
+  )
+})
+
+it('allows to update a locale-prefixed prefetch url to the root path', async () => {
+  const url = new NextURL(
+    '/_next/data/development/es/hello.json',
+    'http://127.0.0.1:3000',
+    {
+      nextConfig: {
+        i18n: {
+          defaultLocale: 'en',
+          locales: ['en', 'es', 'fr'],
+        },
+      },
+    }
+  )
+
+  url.pathname = '/'
+  expect(String(url)).toEqual(
+    'http://localhost:3000/_next/data/development/es.json'
   )
 })
 
